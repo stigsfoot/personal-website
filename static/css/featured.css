@@ -1,0 +1,53 @@
+.start-here {
+  margin-top: 2.5rem;
+  font-size: 18px;
+}
+.start-here .panel-body, .blogpost:has(.speaking-invite) {
+  padding: clamp(18px, 4vw, 36px);
+}
+.start-here h2, .featured-talk h3, .start-here-item h3 {
+  margin-top: 0;
+}
+.featured-talk, .start-here-item {
+  padding: 1.5rem 0;
+}
+.featured-talk + .featured-talk, .start-here-item {
+  border-top: 1px solid #dfd6c7;
+}
+.talk-event {
+  color: #625849;
+  font-size: 16px;
+}
+.talk-links {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: end;
+  gap: 0.6rem 2rem;
+  padding: 0;
+  margin: 0;
+  list-style: none;
+}
+.talk-links a, .start-here-item a {
+  color: #983434;
+  text-decoration: underline;
+}
+.talk-video {
+  display: inline-block;
+}
+.talk-video img {
+  display: block;
+  max-width: 100%;
+  height: auto;
+  margin: 0.5rem 0;
+}
+.container .speaking-invite {
+  display: inline-block;
+  padding: 0.45rem 1.5rem;
+  background: #873131;
+  border-radius: 4px;
+  color: white;
+}
+.container .speaking-invite:hover, .container .speaking-invite:focus {
+  background: #602323;
+  color: white;
+}

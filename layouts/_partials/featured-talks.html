@@ -1,0 +1,24 @@
+{{ $talks := sort ((site.GetPage "/featured-talks").Resources.ByType "page") "Params.weight" }}
+{{ with .limit }}{{ $talks = first . $talks }}{{ end }}
+{{ range $talks }}
+  <article class="featured-talk">
+    <h3>{{ .Title }}</h3>
+    <p class="talk-event">{{ .Params.event }}</p>
+    {{ .Content }}
+    <ul class="talk-links" aria-label="Resources for {{ .Title }}">
+      {{ $cover := .Params.thumbnail }}
+      {{ with .Params.youtube_id }}
+        {{ if not (findRE "^[A-Za-z0-9_-]{11}$" .) }}{{ errorf "Invalid YouTube video ID %q in featured talks" . }}{{ end }}
+        {{ $thumbnail := default (printf "https://i.ytimg.com/vi/%s/hqdefault.jpg" .) $cover }}
+        <li><a class="talk-video" href="https://www.youtube.com/watch?v={{ . }}">
+          <img src="{{ $thumbnail }}" alt="" loading="lazy" width="240" height="135">
+          <span>Watch the recording</span>
+        </a></li>
+      {{ end }}
+      {{ with .Params.program }}<li><a href="{{ . }}">Event program</a></li>{{ end }}
+      {{ with .Params.slides }}<li><a href="{{ . }}">Read the slides</a></li>{{ end }}
+      {{ with .Params.transcript }}<li><a href="{{ . }}">Read the transcript</a></li>{{ end }}
+      {{ if not $.limit }}{{ with .Params.lab }}<li><a href="{{ . | relURL }}">Try TPU Module 6</a></li>{{ end }}{{ end }}
+    </ul>
+  </article>
+{{ end }}
