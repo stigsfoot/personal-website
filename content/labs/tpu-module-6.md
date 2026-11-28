@@ -5,12 +5,14 @@ summary: "Replay recorded JAX and TorchTPU verdicts to decide whether the eviden
 layout: overview
 ---
 
-Would you sign off on moving an AI judge to a new backend if the two runs appeared to agree? Replay a real JAX and TorchTPU comparison and decide what the evidence supports.
+Would you sign off on moving an AI judge to a new backend if the two runs appeared to agree?
+
+This free lab runs on a laptop with Git and Python 3.12.
 
 - [Read the walkthrough](#walkthrough)
 - [Pair with your agent](#pair)
 
-Both paths use one checkpoint. You can start here with Git and Python 3.12 on a laptop. The free exercise uses recorded TPU verdicts. After setup, the experiment and verifier run offline on your CPU.
+Both paths replay the same recorded JAX and TorchTPU verdicts and use one checkpoint. After setup, the experiment and verifier run offline on your CPU.
 
 {{< lab-download "tpu-module-6-v1" >}}Download the Module 6 starter and skill (ZIP){{< /lab-download >}}
 
