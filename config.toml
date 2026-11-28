@@ -29,7 +29,7 @@ ignoreFiles = ['/blog/whats-next-for-data-stewardship-2022$']
 [params]
   avatar = "profile.jpeg"
   author = "Noble"
-  description = "There are over 2,000,000,000 websites on the internet, this one is mine."
+  description = "Noble Ackerson is a Google Developer Expert in AI/ML who speaks on agentic AI, responsible AI, and spatial computing."
 
   # Custom assets can be linked with their paths relative to static/
   custom_css = []
@@ -44,17 +44,12 @@ ignoreFiles = ['/blog/whats-next-for-data-stewardship-2022$']
 
 ## Main Menu
 [[menu.main]]
-  name = "articles"
+  name = "Writing"
   weight = 100
   identifier = "blog"
   url = "/blog/"
 [[menu.main]]
-  name = "speaking"
+  name = "Speaking"
   identifier = "speaking"
   weight = 200
   url = "/speaking/"
-[[menu.main]]
-  name = "courses"
-  identifier = "courses"
-  weight = 300
-  url = "/courses/"

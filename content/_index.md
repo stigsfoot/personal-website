@@ -2,8 +2,6 @@
 title: "Noble Ackerson"
 ---
 
-### Hi, I'm **Noble**
+# Hi, I'm **Noble**
 
-### A former [GDE](https://developers.google.com/programs/experts/directory/) for product strategy. A Google Certified Design Sprint Master. Public speaking engagements on product strategy, technology entrepreneurship, web technologies, computer vision (AR and VR), data trust, and data privacy.
-
-#### Contact me at [@nobleackerson](http://twitter.com/nobleackerson) or via one of the mediums below.
+Google Developer Expert in AI/ML. Technical Fellow and Senior Director of AI & Agentic Solutions at a fortune 500 company. A trust by design advocate for all things trusted computing. I speak on agentic AI, responsible AI, and spatial computing.

@@ -1,9 +1,9 @@
 {{ define "main" }}
-<section id="about" class="container">
+<main id="about" class="container">
   <div class="avatar">
     <img class="img-circle" src="{{ printf "img/%s" site.Params.avatar | relURL }}" alt="Noble Ackerson" width="190">
   </div>
-  {{ .Content }}
+  <div class="lead">{{ .Content }}</div>
   {{ with site.Params.social }}
     <div class="social">
       <ul class="social-links">
@@ -15,5 +15,5 @@
       </ul>
     </div>
   {{ end }}
-</section>
+</main>
 {{ end }}
