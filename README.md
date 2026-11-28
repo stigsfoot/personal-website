@@ -13,9 +13,9 @@ The build initializes the pinned theme submodule and writes the site to `dist/`.
 
 ## Build baseline
 
-The live homepage reports Hugo 0.53. The tracked homepage in `public/` reports 0.92.0. The Git history records the theme name but no revision or customized templates. The submodule pins Sustain at `3432f81f9da4cc9a2ebc9a886fbde1e374faf1c5`, a Bootstrap 3 revision whose JavaScript matches the tracked files. Site templates restore the tracked bio and the engagement listings shared by `/speaking/` and `/projects/`. Both listings use `data/projects.yml`. [Pinned theme](https://github.com/nurlansu/hugo-sustain/tree/3432f81f9da4cc9a2ebc9a886fbde1e374faf1c5)
+The live homepage reports Hugo 0.53. The tracked homepage in `public/` reports 0.92.0. The Git history records the theme name but no revision or customized templates. The submodule pins Sustain at `3432f81f9da4cc9a2ebc9a886fbde1e374faf1c5`, a Bootstrap 3 revision whose JavaScript matches the tracked files. The Speaking page links to the original engagement archive at `/projects/`, which uses `data/projects.yml`. [Pinned theme](https://github.com/nurlansu/hugo-sustain/tree/3432f81f9da4cc9a2ebc9a886fbde1e374faf1c5)
 
-The build reads the custom stylesheet, an older portrait, four historical articles, and their taxonomy pages and feeds from `public/`. Their paths are listed in `config.toml`. Hugo renders the current pages, feeds, and sitemap from source. The extensionless data-stewardship manuscript returns 404 on production and is excluded from publication.
+The build reads the custom stylesheet, an older portrait, four historical articles, and their taxonomy pages and feeds from `public/`. Their paths are listed in `config.toml`. Those archived HTML pages contain their own navigation. Hugo renders the current pages, feeds, and sitemap from source. The extensionless data-stewardship manuscript returns 404 on production and is excluded from publication.
 
 ## Firebase Hosting preview
 

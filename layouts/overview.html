@@ -1,0 +1,21 @@
+{{ define "main" }}
+<main class="container">
+  <h1>{{ .Title }}</h1>
+  <div class="panel panel-default">
+    <div class="panel-body blogpost">
+      {{ .Content }}
+      {{ with .RegularPages.ByPublishDate.Reverse }}
+        <h2>On this site</h2>
+        <ul>
+          {{ range . }}
+            <li>
+              <a href="{{ .RelPermalink }}">{{ .Title }}</a>
+              <small>(<time datetime="{{ .PublishDate.Format "2006-01-02" }}">{{ .PublishDate.Format "January 2, 2006" }}</time>)</small>
+            </li>
+          {{ end }}
+        </ul>
+      {{ end }}
+    </div>
+  </div>
+</main>
+{{ end }}
