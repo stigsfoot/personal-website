@@ -1,5 +1,7 @@
-"""Check published paths against the last tracked site after running scripts/build."""
+"""Check the published routes and lab download after running scripts/build."""
 
+import hashlib
+import re
 from pathlib import Path
 from xml.etree import ElementTree
 
@@ -22,10 +24,22 @@ if missing:
     raise SystemExit("Missing published files: " + ", ".join(missing))
 
 baseline_urls = sitemap_urls(baseline)
-missing_urls = baseline_urls - sitemap_urls(build)
+lab_urls = {"https://nobles.page/labs/", "https://nobles.page/labs/tpu-module-6/"}
+missing_urls = (baseline_urls | lab_urls) - sitemap_urls(build)
 if missing_urls:
     raise SystemExit("Missing sitemap URLs: " + ", ".join(sorted(missing_urls)))
 if (build / manuscript).is_file():
     raise SystemExit("The build includes the raw, extensionless manuscript.")
 
-print(f"Checked {len(published)} published files and {len(baseline_urls)} baseline sitemap URLs.")
+lab = (build / "labs/tpu-module-6/index.html").read_text()
+download = re.search(r'href="(/labs/tpu-module-6-v1\.([0-9a-f]{64})\.zip)"', lab)
+if not download:
+    raise SystemExit("Module 6 is missing its pinned starter and skill download.")
+archive = build / download[1].lstrip("/")
+if hashlib.sha256(archive.read_bytes()).hexdigest() != download[2]:
+    raise SystemExit("The downloaded lab release does not match its SHA-256.")
+
+print(
+    f"Checked {len(published)} published files, {len(baseline_urls)} baseline sitemap URLs, "
+    "and the Labs routes and release."
+)

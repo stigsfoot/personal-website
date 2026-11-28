@@ -53,3 +53,8 @@ ignoreFiles = ['/blog/whats-next-for-data-stewardship-2022$']
   identifier = "speaking"
   weight = 200
   url = "/speaking/"
+[[menu.main]]
+  name = "Labs"
+  identifier = "labs"
+  weight = 300
+  url = "/labs/"

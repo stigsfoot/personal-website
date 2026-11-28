@@ -9,7 +9,11 @@ Run the build and route checks from the root of `stigsfoot/personal-website`.
 python3 scripts/check-build.py
 ```
 
-The build initializes the pinned theme submodule and writes the site to `dist/`. It uses Hugo **0.170.1**. On Linux x86-64 it can download the standard binary and verify its release checksum. On other platforms, install that Hugo version first. With the submodule initialized and Hugo installed, run `hugo server` to watch local edits. [Hugo release](https://github.com/gohugoio/hugo/releases/tag/v0.170.1)
+The build initializes the pinned theme submodule and writes the site to `dist/`. It uses Hugo **0.170.1**. On Linux x86-64 it can download the standard binary and verify its release checksum. On other platforms, install that Hugo version first. After the first build, use that Hugo version to run `hugo server` and watch local content edits. [Hugo release](https://github.com/gohugoio/hugo/releases/tag/v0.170.1)
+
+## TPU Labs
+
+Module 6’s walkthrough lives in `content/labs/`. The build packages `labs/tpu-module-6-v1/` as a single ZIP and Hugo puts its SHA-256 in the published URL. Run `./scripts/build` again after editing the skill, starter, or checkpoint. Firebase Hosting serves the permanent Courses redirect configured in `firebase.json`. Use the Hosting emulator below to test that redirect locally.
 
 ## Build baseline
 
