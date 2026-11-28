@@ -23,6 +23,6 @@ The build reads the custom stylesheet, an older portrait, four historical articl
 
 ## Firebase Hosting preview
 
-Run **Actions → Firebase Hosting preview → Run workflow** on `master`. The run summary links to the checked build on the seven-day `manual-preview` channel for `noblespage-f6bcc`. Feeds, the sitemap, and absolute links in archived HTML retain their production URLs. [One-time setup, permissions, and first-run checks](docs/firebase-preview.md)
+Owner PRs get a seven-day preview. To review a merged release, run **Actions → Firebase Hosting preview → Run workflow** on `master` with empty inputs. The run summary includes the source SHA, exact Firebase version and rollback reference. Feeds, the sitemap, and absolute links in archived HTML retain their production URLs. [Preview, owner publish, rollback, and setup](docs/firebase-preview.md)
 
 For a local Hosting preview with Node.js 22 or 24, run `npx --yes firebase-tools@15.37.0 emulators:start --only hosting --project noblespage-f6bcc` after the build.

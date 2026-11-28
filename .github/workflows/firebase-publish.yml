@@ -1,0 +1,50 @@
+name: Publish reviewed Firebase version
+run-name: ${{ inputs.operation }} Firebase version ${{ inputs.version }}
+on:
+  workflow_dispatch:
+    inputs:
+      operation:
+        description: Live operation
+        type: choice
+        options: [check, publish, rollback]
+        required: true
+      preview_run:
+        description: Successful merged-master preview run ID
+        type: string
+        required: true
+      version:
+        description: Exact Firebase version to put live (previous live version for rollback)
+        type: string
+        required: true
+
+permissions: {}
+
+jobs:
+  owner-request:
+    if: github.repository_id == '179413814' && github.ref == 'refs/heads/master' && github.actor_id == '573826' && github.triggering_actor == 'stigsfoot' && github.run_attempt == 1
+    runs-on: ubuntu-24.04
+    permissions:
+      actions: write
+    steps:
+      - name: Record the owner's selected version
+        env:
+          OPERATION: ${{ inputs.operation }}
+          PREVIEW: ${{ inputs.preview_run }}
+          VERSION: ${{ inputs.version }}
+        run: |
+          [[ $PREVIEW =~ ^[1-9][0-9]*$ && $VERSION =~ ^[A-Za-z0-9_-]+$ ]]
+          [[ $OPERATION == check || $OPERATION == publish || $OPERATION == rollback ]]
+          jq -n --arg op "$OPERATION" --arg run "$PREVIEW" --arg version "$VERSION" \
+            '{operation:$op,preview_run:$run,version:$version}' > "$RUNNER_TEMP/request.json"
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: owner-request
+          path: ${{ runner.temp }}/request.json
+          if-no-files-found: error
+          retention-days: 7
+      - name: Send request to the trusted Google identity workflow
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh workflow run firebase-preview.yml --repo "$GITHUB_REPOSITORY" --ref master -f publish_request="$GITHUB_RUN_ID"
+          echo "[Watch Apply owner release request $GITHUB_RUN_ID]($GITHUB_SERVER_URL/$GITHUB_REPOSITORY/actions/workflows/firebase-preview.yml)" >> "$GITHUB_STEP_SUMMARY"

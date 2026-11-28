@@ -1,0 +1,34 @@
+#!/usr/bin/env bash
+# Run only from the trusted master checkout, before requesting Google credentials.
+set -euo pipefail
+
+request=$1
+[[ $request =~ ^[1-9][0-9]*$ ]]
+runs="repos/$GITHUB_REPOSITORY/actions/runs"
+gh api "$runs/$request" | jq -e --arg sha "$GITHUB_SHA" '
+  .repository.id == 179413814 and .head_repository.id == 179413814 and
+  .path == ".github/workflows/firebase-publish.yml" and .event == "workflow_dispatch" and
+  .head_branch == "master" and .head_sha == $sha and .run_attempt == 1 and
+  .actor.id == 573826 and .triggering_actor.id == 573826
+' > /dev/null
+# The owner form dispatches this job as its final step.
+gh run watch "$request" --repo "$GITHUB_REPOSITORY" --interval 3 --exit-status
+gh run download "$request" --repo "$GITHUB_REPOSITORY" -n owner-request -D "$RUNNER_TEMP/approval"
+approval="$RUNNER_TEMP/approval/request.json"
+preview=$(jq -er '.preview_run | select(test("^[1-9][0-9]*$"))' "$approval")
+meta=$(gh api "$runs/$preview")
+jq -e '
+  .repository.id == 179413814 and .head_repository.id == 179413814 and
+  .path == ".github/workflows/firebase-preview.yml" and .event == "workflow_dispatch" and
+  .head_branch == "master" and .conclusion == "success"
+' <<< "$meta" > /dev/null
+attempt=$(jq -r .run_attempt <<< "$meta")
+source=$(jq -r .head_sha <<< "$meta")
+gh run download "$preview" --repo "$GITHUB_REPOSITORY" -n "firebase-release-$attempt" -D "$RUNNER_TEMP/review"
+jq -e --arg sha "$source" --arg run "$preview" '
+  .source == $sha and .run_id == $run and .site == "noblespage-f6bcc" and .channel == "manual-preview"
+' "$RUNNER_TEMP/review/release.json" > /dev/null
+if [[ $(jq -r .operation "$approval") != rollback ]]; then
+  [[ $source == "$GITHUB_SHA" ]] || { echo "Preview the merged master commit before publishing." >&2; exit 1; }
+fi
+[[ $(gh api "repos/$GITHUB_REPOSITORY/git/ref/heads/master" --jq .object.sha) == "$GITHUB_SHA" ]]
