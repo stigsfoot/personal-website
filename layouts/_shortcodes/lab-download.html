@@ -1,6 +1,6 @@
 {{- with resources.Get (printf "labs/%s.zip" (.Get 0)) -}}
   {{- $release := . | fingerprint "sha256" -}}
-  <a href="{{ $release.RelPermalink }}" download="{{ .Name | path.Base }}">{{ $.Inner }}</a>
+  <p><a href="{{ $release.RelPermalink }}" download="{{ .Name | path.Base }}">{{ $.Inner }}</a></p>
 {{- else -}}
   {{- errorf "Missing lab kit %s. Run ./scripts/build to package it." (.Get 0) -}}
 {{- end -}}

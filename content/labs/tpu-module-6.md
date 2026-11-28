@@ -7,7 +7,8 @@ layout: overview
 
 Would you sign off on moving an AI judge to a new backend if the two runs appeared to agree? Replay a real JAX and TorchTPU comparison and decide what the evidence supports.
 
-[Read the walkthrough](#walkthrough) · [Pair with your agent](#pair)
+- [Read the walkthrough](#walkthrough)
+- [Pair with your agent](#pair)
 
 Both paths use one checkpoint. You can start here with Git and Python 3.12 on a laptop. The free exercise uses recorded TPU verdicts. After setup, the experiment and verifier run offline on your CPU.
 
