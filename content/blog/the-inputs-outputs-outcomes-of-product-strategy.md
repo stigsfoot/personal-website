@@ -8,6 +8,8 @@ draft: false
 
 Originally posted on [Medium](https://medium.com/@nobleackerson/the-inputs-outputs-and-outcomes-of-product-strategy-78eef52fbf0c)
 
+{{< anchor "in-coaching-a-few-startups-i-noticed-that-if-your-product-s-inputs-are-garbage-the-resulting-outcomes-are-garbage-even-if-the-outputs-are-polished-in-this-article-i-ll-lay-out-a-case-for-the-path-to-a-successful-product" >}}
+
 ## In coaching a few startups I noticed that if your product’s inputs are garbage, the resulting outcomes are garbage, even if the outputs are polished. In this article, I’ll lay out a case for the path to a successful product:
 
 * inputs, stewarded by an awesome research team;

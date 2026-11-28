@@ -1,11 +1,27 @@
-baseurl = "https://nobles.page/"
-languageCode = "en-US"
+baseURL = "https://nobles.page/"
+locale = "en-US"
 title = "Noble Ackerson"
-# Enable comments by entering your Disqus shortname
-disqusShortname = ""
-# Enable Google Analytics by entering your tracking code
-googleAnalytics = "UA-8260595-3"
 theme = "hugo-sustain"
+publishDir = "dist"
+# Production returns 404 for this extensionless manuscript.
+ignoreFiles = ['/blog/whats-next-for-data-stewardship-2022$']
+
+[[module.mounts]]
+  source = "static"
+  target = "static"
+
+# These published artifacts have no matching site source. Mount only those paths
+# so that stale HTML in public/ cannot mask a broken page template.
+[[module.mounts]]
+  source = "public"
+  target = "static"
+  files = [
+    "css/main.css",
+    "img/profile.png",
+    "blog/{creating-a-new-theme,goisforlovers,hugoisforlovers,migrate-from-jekyll}/index.html",
+    "categories/{development,golang}/index.{html,xml}",
+    "tags/{development,go,golang,hugo,templates,themes}/index.{html,xml}",
+  ]
 
 [permalinks]
   post = "/:year/:month/:day/:slug"

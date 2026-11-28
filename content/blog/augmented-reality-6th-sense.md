@@ -36,6 +36,8 @@ Take for example a popular AR experience from IKEA. The IKEA Place app today all
 
 This "force" is a superpower we did not previously have.
 
+{{< anchor "our-6th-sense-won-t-just-be-powerful-with-virtual-objects" >}}
+
 ### Our 6th Sense won't just be powerful with virtual objects
 
 The [Federal Communications Commission in the U.S.](https://www.reuters.com/article/us-google-sensor/google-wins-u-s-approval-for-radar-based-hand-motion-sensor-idUSKCN1OV1SH) recently approved radar-based gesture control technology for mobile and wearable devices. 
