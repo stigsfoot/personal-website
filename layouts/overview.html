@@ -3,7 +3,16 @@
   <h1>{{ .Title }}</h1>
   <div class="panel panel-default">
     <div class="panel-body blogpost">
-      {{ with .Params.speaker_contact }}<a class="speaking-invite" href="{{ . }}">Invite me to speak</a>{{ end }}
+      {{ with .Params.speaker_contact }}
+        <nav class="speaker-actions" aria-label="Speaking inquiries and recordings">
+          <a class="speaking-invite" href="{{ . }}">Invite me to speak</a>
+          {{ range (site.GetPage "/featured-talks").Resources.ByType "page" }}
+            {{ if and .Params.speaking_sample .Params.youtube_id }}
+              <a href="https://www.youtube.com/watch?v={{ .Params.youtube_id }}">{{ .Params.speaking_sample }}</a>
+            {{ end }}
+          {{ end }}
+        </nav>
+      {{ end }}
       {{ .Content }}
       {{ if eq .Section "blog" }}
         <h2>On this site</h2>

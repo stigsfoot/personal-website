@@ -15,8 +15,9 @@
           <span>Watch the recording</span>
         </a></li>
       {{ end }}
+      {{ $slidesLabel := .Params.slides_label | default "Read the slides" }}
+      {{ with .Params.slides }}<li><a href="{{ . }}">{{ $slidesLabel }}</a></li>{{ end }}
       {{ with .Params.program }}<li><a href="{{ . }}">Event program</a></li>{{ end }}
-      {{ with .Params.slides }}<li><a href="{{ . }}">Read the slides</a></li>{{ end }}
       {{ with .Params.transcript }}<li><a href="{{ . }}">Read the transcript</a></li>{{ end }}
       {{ if not $.limit }}{{ with .Params.lab }}<li><a href="{{ . | relURL }}">Try TPU Module 6</a></li>{{ end }}{{ end }}
     </ul>

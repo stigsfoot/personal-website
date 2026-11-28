@@ -3,9 +3,15 @@ title: "Labs"
 layout: overview
 ---
 
-Courses and hands-on modules for testing how AI systems behave. The Cloud TPU series starts with a single model response. By Module 6, you’ll use the record of an entire run to decide whether you can trust the judge.
+Courses and hands-on modules for testing how AI systems behave.
+
+## Start here on your laptop
+
+Compare two runs of the same AI judge and decide whether you’d approve the switch. You can start with [Module 6]({{< relref "/labs/tpu-module-6" >}}). The lab is free and runs locally with Git and Python 3.12 using recorded TPU results.
 
 ## Responsible AI evaluation on Cloud TPU
+
+The series starts with a single model response. By Module 6, you’ll use the record of an entire run to decide whether you can trust the judge.
 
 1. [Environment setup](https://github.com/ByteanAtomResearch/compliance-at-scale-tpu/tree/c71b9b906f3d5734f53499198e65c775dd32c3db/01_setup) — get vLLM running on a Cloud TPU.
 2. [Offline batch evaluation](https://github.com/ByteanAtomResearch/compliance-at-scale-tpu/tree/c71b9b906f3d5734f53499198e65c775dd32c3db/02_offline_batch) — use Gemma to check a batch of model responses for responsible AI issues.

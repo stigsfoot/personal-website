@@ -7,12 +7,15 @@
 
 ## Sample entry
 
+Set `speaking_sample` on the recording you want beside the speaking invitation. Its value is the text of the link. Set `slides_label` on a talk to give its slide link a more specific label.
+
 ```markdown
 ---
 title: "Fight AI Bias With… Bias"
 weight: 30
 event: "Strange Loop 2022"
 youtube_id: "ia9PMo9m_lY"
+speaking_sample: "Watch me speak at Strange Loop"
 slides: "https://speakerdeck.com/stigsfoot/fight-ai-bias-with-dot-dot-dot-bias"
 ---
 
