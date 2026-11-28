@@ -1,6 +1,18 @@
-# Firebase Hosting preview
+# Firebase Hosting previews and releases
 
-A repository writer can manually dispatch `firebase-preview.yml` on `master`. The build job runs `./scripts/build` and `python3 scripts/check-build.py`. A successful build hands its `dist/` artifact to a separate runner. That runner exchanges a GitHub OIDC token for short-lived Google credentials and deploys to the fixed `manual-preview` channel on `noblespage-f6bcc`. Each successful deploy refreshes the seven-day expiry.
+Owner-authored pull requests from this repository receive a seven-day preview on `pr-N`. The dispatcher runs from the base branch and sends only the PR number. The trusted workflow on `master` resolves the open PR’s author, source repository, target branch and exact head SHA. A separate read-only runner checks out that SHA, builds it and uploads `checked-site`. The deploy runner checks the current source and the artifact ID and originating run, downloads the static files, and uses the Hosting configuration on `master`. The run summary links the preview and records its source commit, Firebase version, and the current live rollback reference. [Preview runs](https://github.com/stigsfoot/personal-website/actions/workflows/firebase-preview.yml)
+
+To request another preview, dispatch **Firebase Hosting preview** on `master` with the PR number. Leave the number empty to preview merged `master` on `manual-preview`. After merging, verify the preview of the actual merge commit. [Run a preview](https://github.com/stigsfoot/personal-website/actions/workflows/firebase-preview.yml)
+
+## Owner approval and rollback
+
+1. Open the successful merged-master preview, inspect the public pages and download, and record the preview run ID, full commit, Firebase version and previous live version. The run retains these values in the `firebase-release-<attempt>` artifact.
+2. In **Publish reviewed Firebase version**, choose `master` and `check`, then enter the preview run ID and the exact preview version. This operation reads the live and preview pointers. Review the linked execution under **Firebase Hosting preview**. [Owner release form](https://github.com/stigsfoot/personal-website/actions/workflows/firebase-publish.yml)
+3. Obtain Noble’s approval for that commit and version. Submit the same form with `publish`. Only the repository owner can authorize an operation. The form records the selected version and dispatches the existing Google-trusted workflow. The executor checks the owner’s run, its immutable request, the successful master preview, the commit, and both Firebase release pointers. It creates the live release directly from the approved version. Its summary records the previous and new live release IDs. [Firebase release API](https://firebase.google.com/docs/reference/hosting/rest/v1beta1/sites.channels.releases/create)
+4. Verify Home, Speaking, Module 6, and both course redirects on the custom domain. Compare served files with `checked-site` from that preview. [Live site](https://nobles.page/)
+5. For an owner-approved rollback, select `rollback` in the same form. Enter the original master preview run ID and its **previous live version**. The workflow checks that the corresponding promotion is still live before restoring that exact version. Verify the restored site. For older receipts outside GitHub artifact retention, the Firebase Hosting console retains its available release history. [Hosting release history](https://console.firebase.google.com/project/noblespage-f6bcc/hosting/sites/noblespage-f6bcc)
+
+The preview and executor share the original `workflow_dispatch` identity on `master`. The owner form and PR dispatcher have no Google credentials. The owner form uses `actions: write` to dispatch the executor. The executor uses `actions: read` to validate both runs and retrieve their artifacts. The PR source check also needs `pull-requests: read`. Only the trusted Firebase jobs request GitHub OIDC tokens.
 
 ## Access
 
@@ -12,7 +24,7 @@ A repository writer can manually dispatch `firebase-preview.yml` on `master`. Th
 | Preview service account | `roles/firebasehosting.admin` on project `noblespage-f6bcc` | Read the project and Hosting site with `firebase.projects.get`, `firebasehosting.sites.get`, and `firebasehosting.sites.list` for default-site discovery. The CLI uses `firebasehosting.sites.update` for publishing. |
 | Preview service account | `roles/serviceusage.serviceUsageConsumer` on the same project | The CLI checks Hosting API enablement with `serviceusage.services.get` and charges the request to the project with `serviceusage.services.use`. |
 
-Firebase Hosting's write permission also permits live releases. The Google trust condition below limits who can impersonate the account. The reviewed workflow fixes the command, site, and preview channel. Protect changes to the workflow and `firebase.json` on `master` with owner review. A live release requires a separate owner-approved operation. [Hosting IAM permissions](https://firebase.google.com/docs/projects/iam/permissions#hosting) · [Firebase CLI preview command](https://github.com/firebase/firebase-tools/blob/v15.37.0/src/commands/hosting-channel-deploy.ts)
+Firebase Hosting's write permission also permits live releases. The Google trust condition below limits who can impersonate the account. The trusted workflow fixes the site, separates preview channels, and verifies owner approval for live writes. Protect changes to the workflow and `firebase.json` on `master` with owner review. A live release requires a separate owner-approved operation. [Hosting IAM permissions](https://firebase.google.com/docs/projects/iam/permissions#hosting) · [Firebase CLI preview command](https://github.com/firebase/firebase-tools/blob/v15.37.0/src/commands/hosting-channel-deploy.ts)
 
 ## One-time owner setup
 

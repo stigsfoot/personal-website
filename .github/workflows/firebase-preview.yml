@@ -1,24 +1,64 @@
 name: Firebase Hosting preview
-on: workflow_dispatch
+run-name: ${{ inputs.publish_request && format('Apply owner release request {0}', inputs.publish_request) || inputs.pr && format('Preview PR {0}', inputs.pr) || 'Preview master' }}
+on:
+  workflow_dispatch:
+    inputs:
+      pr:
+        description: Optional owner-authored PR number (empty previews master)
+        type: string
+      publish_request:
+        description: Reserved for the owner publish workflow
+        type: string
 
 permissions: {}
 concurrency:
-  group: noblespage-manual-preview-${{ github.ref }}
+  group: nobles-hosting-${{ inputs.publish_request && 'live' || inputs.pr || 'master-preview' }}
   cancel-in-progress: false
 
 jobs:
-  build:
-    if: github.repository_id == '179413814' && github.ref == 'refs/heads/master'
+  source:
+    if: github.repository_id == '179413814' && github.ref == 'refs/heads/master' && !inputs.publish_request
     runs-on: ubuntu-24.04
     permissions:
       contents: read
+      pull-requests: read
+    outputs:
+      sha: ${{ steps.resolve.outputs.sha }}
+      channel: ${{ steps.resolve.outputs.channel }}
     steps:
       - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6.1.0
         with:
           persist-credentials: false
-      - run: ./scripts/build
-      - run: python3 scripts/check-build.py
-      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+      - id: resolve
+        env:
+          GH_TOKEN: ${{ github.token }}
+          PR: ${{ inputs.pr }}
+        run: |
+          sha=$(scripts/preview-source "$PR")
+          echo "sha=$sha" >> "$GITHUB_OUTPUT"
+          echo "channel=${PR:+pr-}${PR:-manual-preview}" >> "$GITHUB_OUTPUT"
+
+  build:
+    needs: source
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: read
+    outputs:
+      artifact_id: ${{ steps.upload.outputs.artifact-id }}
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6.1.0
+        with:
+          ref: ${{ needs.source.outputs.sha }}
+          persist-credentials: false
+      - name: Verify checkout and build
+        env:
+          SOURCE_SHA: ${{ needs.source.outputs.sha }}
+        run: |
+          test "$(git rev-parse HEAD)" = "$SOURCE_SHA"
+          ./scripts/build
+          python3 scripts/check-build.py
+      - id: upload
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: checked-site
           path: dist/
@@ -28,43 +68,97 @@ jobs:
           retention-days: 7
 
   preview:
-    needs: build
+    needs: [source, build]
     runs-on: ubuntu-24.04
     permissions:
+      actions: read
       contents: read
+      pull-requests: read
       id-token: write
+    env:
+      SOURCE_SHA: ${{ needs.source.outputs.sha }}
+      CHANNEL: ${{ needs.source.outputs.channel }}
+      ARTIFACT_ID: ${{ needs.build.outputs.artifact_id }}
     steps:
+      # This runner uses only trusted master code and Hosting configuration.
       - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6.1.0
         with:
           persist-credentials: false
+      - name: Verify artifact and current source
+        env:
+          GH_TOKEN: ${{ github.token }}
+          PR: ${{ inputs.pr }}
+        run: |
+          test "$(scripts/preview-source "$PR")" = "$SOURCE_SHA"
+          gh api "repos/$GITHUB_REPOSITORY/actions/artifacts/$ARTIFACT_ID" |
+            jq -e --arg run "$GITHUB_RUN_ID" --arg sha "$GITHUB_SHA" '
+              .name == "checked-site" and (.expired | not) and
+              (.workflow_run.id | tostring) == $run and .workflow_run.head_sha == $sha and
+              .workflow_run.head_repository_id == 179413814' > /dev/null
       - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
         with:
-          name: checked-site
+          artifact-ids: ${{ needs.build.outputs.artifact_id }}
+          merge-multiple: true
           path: dist/
+      - name: Check static payload
+        run: |
+          test -s dist/index.html
+          test -z "$(find dist -type l -print -quit)"
       - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
         with:
           node-version: '24'
           package-manager-cache: false
       - name: Install Firebase CLI
         run: npm install --prefix "$RUNNER_TEMP/firebase-cli" --ignore-scripts --no-audit --no-fund firebase-tools@15.37.0
-      - name: Authenticate to Google Cloud
+      - id: auth
+        name: Authenticate to Google Cloud
         uses: google-github-actions/auth@7c6bc770dae815cd3e89ee6cdf493a5fab2cc093 # v3
         with:
           project_id: noblespage-f6bcc
           workload_identity_provider: ${{ vars.FIREBASE_PREVIEW_WIF_PROVIDER }}
           service_account: nobles-hosting-preview@noblespage-f6bcc.iam.gserviceaccount.com
+          token_format: access_token
       - name: Deploy seven-day preview
-        shell: bash
         run: |
-          "$RUNNER_TEMP/firebase-cli/node_modules/.bin/firebase" hosting:channel:deploy manual-preview \
+          "$RUNNER_TEMP/firebase-cli/node_modules/.bin/firebase" hosting:channel:deploy "$CHANNEL" \
             --project noblespage-f6bcc --only noblespage-f6bcc --expires 7d \
             --no-authorized-domains --non-interactive --json | tee "$RUNNER_TEMP/preview.json"
-      - name: Publish preview URL
-        shell: bash
-        run: |
-          jq -er '
-            select(.status == "success") | .result["noblespage-f6bcc"]
-            | select(.url | test("^https://noblespage-f6bcc--manual-preview-[a-z0-9-]+[.]web[.]app/?$"))
-            | select(.expireTime | strings | length > 0)
-            | "### Firebase Hosting preview\n\n[Open preview](\(.url))\n\nExpires at \(.expireTime)."
-          ' "$RUNNER_TEMP/preview.json" >> "$GITHUB_STEP_SUMMARY"
+      - name: Verify Firebase version and record rollback reference
+        env:
+          HOSTING_ACCESS_TOKEN: ${{ steps.auth.outputs.access_token }}
+        run: python3 scripts/firebase-release.py record "$RUNNER_TEMP/preview.json" "$RUNNER_TEMP/release.json"
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: firebase-release-${{ github.run_attempt }}
+          path: ${{ runner.temp }}/release.json
+          if-no-files-found: error
+          retention-days: 90
+
+  publish:
+    if: github.repository_id == '179413814' && github.ref == 'refs/heads/master' && inputs.publish_request != '' && inputs.pr == ''
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    permissions:
+      actions: read
+      contents: read
+      id-token: write
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6.1.0
+        with:
+          persist-credentials: false
+      - name: Validate owner request and reviewed preview
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REQUEST: ${{ inputs.publish_request }}
+        run: scripts/approved-release "$REQUEST"
+      - id: auth
+        uses: google-github-actions/auth@7c6bc770dae815cd3e89ee6cdf493a5fab2cc093 # v3
+        with:
+          project_id: noblespage-f6bcc
+          workload_identity_provider: ${{ vars.FIREBASE_PREVIEW_WIF_PROVIDER }}
+          service_account: nobles-hosting-preview@noblespage-f6bcc.iam.gserviceaccount.com
+          token_format: access_token
+      - name: Release the approved version and verify the live pointer
+        env:
+          HOSTING_ACCESS_TOKEN: ${{ steps.auth.outputs.access_token }}
+        run: python3 scripts/firebase-release.py promote "$RUNNER_TEMP/approval/request.json" "$RUNNER_TEMP/review/release.json"

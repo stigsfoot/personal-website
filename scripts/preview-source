@@ -1,0 +1,14 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+pr=${1:-}
+if [[ -z $pr ]]; then
+  echo "$GITHUB_SHA"
+  exit
+fi
+[[ $pr =~ ^[1-9][0-9]*$ ]] || { echo "Invalid pull request number" >&2; exit 1; }
+gh api "repos/$GITHUB_REPOSITORY/pulls/$pr" | jq -er '
+  select(.state == "open" and .user.id == 573826 and
+    .head.repo.id == 179413814 and .base.repo.id == 179413814 and .base.ref == "master")
+  | .head.sha | select(test("^[a-f0-9]{40}$"))
+'

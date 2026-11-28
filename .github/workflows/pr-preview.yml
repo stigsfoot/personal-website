@@ -1,0 +1,21 @@
+name: Request owner PR preview
+on:
+  pull_request_target:
+    branches: [master]
+    types: [opened, reopened, synchronize]
+
+permissions: {}
+
+jobs:
+  request:
+    if: github.repository_id == '179413814' && github.event.pull_request.user.id == 573826 && github.event.pull_request.head.repo.id == 179413814 && github.actor_id == '573826'
+    runs-on: ubuntu-24.04
+    permissions:
+      actions: write
+    steps:
+      # No checkout or PR code is executed in the dispatch job.
+      - name: Request preview from trusted master
+        env:
+          GH_TOKEN: ${{ github.token }}
+          PR: ${{ github.event.pull_request.number }}
+        run: gh workflow run firebase-preview.yml --repo "$GITHUB_REPOSITORY" --ref master -f pr="$PR"
