@@ -3,7 +3,12 @@
   <div class="avatar">
     <img class="img-circle" src="{{ printf "img/%s" site.Params.avatar | relURL }}" alt="Noble Ackerson" width="190">
   </div>
-  <div class="lead">{{ .Content }}</div>
+  <div class="home-intro">{{ .Content }}</div>
+  <nav class="intro-links" aria-label="Explore my work">
+    {{ range .Params.intro_links }}
+      <a href="{{ relref $ .page }}">{{ .label }}</a>
+    {{ end }}
+  </nav>
   <section class="start-here panel panel-default" aria-labelledby="start-here">
     <div class="panel-body">
       <h2 id="start-here">Start Here</h2>
