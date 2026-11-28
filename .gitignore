@@ -1,2 +1,4 @@
-
-themes/hugo-sustain
+/dist/
+/resources/_gen/
+/.firebase/
+/firebase-debug*.log

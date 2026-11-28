@@ -1,0 +1,16 @@
+{{ define "main" }}
+<section id="projects" class="container">
+  <h3>{{ hugo.Data.projects.name }}</h3>
+  <p>For more on my speaking engagements checkout <a href="https://speakerdeck.com/stigsfoot">Speaker Deck</a> for slides and <a href="https://youtube.com/c/nobleackerson">Youtube</a> for videos of previous talks.</p>
+  <div class="panel panel-default">
+    <div class="panel-body">
+      {{ range hugo.Data.projects.source }}
+        <h5>
+          <i class="{{ .icon }}" aria-hidden="true"></i> {{ .description }}<br>
+          <small>{{ with .url }}<a href="{{ . }}">Resource</a> | {{ end }}{{ .location }}</small>
+        </h5>
+      {{ end }}
+    </div>
+  </div>
+</section>
+{{ end }}

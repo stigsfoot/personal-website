@@ -1,0 +1,19 @@
+{{ define "main" }}
+<section id="about" class="container">
+  <div class="avatar">
+    <img class="img-circle" src="{{ printf "img/%s" site.Params.avatar | relURL }}" alt="Noble Ackerson" width="190">
+  </div>
+  {{ .Content }}
+  {{ with site.Params.social }}
+    <div class="social">
+      <ul class="social-links">
+        <li><a aria-label="YouTube" href="https://youtube.com/c/{{ .youtube }}"><i class="fa fa-youtube"></i></a></li>
+        <li><a aria-label="GitHub" href="https://github.com/{{ .github }}"><i class="fa fa-github"></i></a></li>
+        <li><a aria-label="Twitter" href="https://twitter.com/{{ .twitter }}"><i class="fa fa-twitter"></i></a></li>
+        <li><a aria-label="LinkedIn" href="https://linkedin.com/in/{{ .linkedin }}"><i class="fa fa-linkedin"></i></a></li>
+        <li><a aria-label="Medium" href="https://medium.com/@{{ .medium }}"><i class="fa fa-medium"></i></a></li>
+      </ul>
+    </div>
+  {{ end }}
+</section>
+{{ end }}
