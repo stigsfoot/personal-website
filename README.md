@@ -19,14 +19,6 @@ The build reads the custom stylesheet, an older portrait, four historical articl
 
 ## Firebase Hosting preview
 
-The project and site ID are both `noblespage-f6bcc`. Run these commands from the repository root with Node.js 22 or 24 and a Firebase identity authorized to create Hosting preview channels, upload versions, and release them to the channel.
+Run **Actions → Firebase Hosting preview → Run workflow** on `master`. The run summary links to the checked build on the seven-day `manual-preview` channel for `noblespage-f6bcc`. Feeds, the sitemap, and absolute links in archived HTML retain their production URLs. [One-time setup, permissions, and first-run checks](docs/firebase-preview.md)
 
-```sh
-npx --yes firebase-tools@15.37.0 hosting:channel:list --project noblespage-f6bcc --site noblespage-f6bcc
-./scripts/build
-npx --yes firebase-tools@15.37.0 hosting:channel:deploy phase-1-build --project noblespage-f6bcc --expires 7d --no-authorized-domains
-```
-
-Open the channel URL printed by Firebase. Repeating the deploy updates the same preview. Current page navigation and assets resolve on the preview host. Feeds, the sitemap, and absolute links in archived HTML retain their production URLs.
-
-For a local Hosting preview, run `npx --yes firebase-tools@15.37.0 emulators:start --only hosting --project noblespage-f6bcc` after the build.
+For a local Hosting preview with Node.js 22 or 24, run `npx --yes firebase-tools@15.37.0 emulators:start --only hosting --project noblespage-f6bcc` after the build.

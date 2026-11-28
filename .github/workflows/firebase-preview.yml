@@ -1,0 +1,70 @@
+name: Firebase Hosting preview
+on: workflow_dispatch
+
+permissions: {}
+concurrency:
+  group: noblespage-manual-preview-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  build:
+    if: github.repository_id == '179413814' && github.ref == 'refs/heads/master'
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6.1.0
+        with:
+          persist-credentials: false
+      - run: ./scripts/build
+      - run: python3 scripts/check-build.py
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: checked-site
+          path: dist/
+          if-no-files-found: error
+          include-hidden-files: true
+          overwrite: true
+          retention-days: 7
+
+  preview:
+    needs: build
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: read
+      id-token: write
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6.1.0
+        with:
+          persist-credentials: false
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: checked-site
+          path: dist/
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version: '24'
+          package-manager-cache: false
+      - name: Install Firebase CLI
+        run: npm install --prefix "$RUNNER_TEMP/firebase-cli" --ignore-scripts --no-audit --no-fund firebase-tools@15.37.0
+      - name: Authenticate to Google Cloud
+        uses: google-github-actions/auth@7c6bc770dae815cd3e89ee6cdf493a5fab2cc093 # v3
+        with:
+          project_id: noblespage-f6bcc
+          workload_identity_provider: ${{ vars.FIREBASE_PREVIEW_WIF_PROVIDER }}
+          service_account: nobles-hosting-preview@noblespage-f6bcc.iam.gserviceaccount.com
+      - name: Deploy seven-day preview
+        shell: bash
+        run: |
+          "$RUNNER_TEMP/firebase-cli/node_modules/.bin/firebase" hosting:channel:deploy manual-preview \
+            --project noblespage-f6bcc --only noblespage-f6bcc --expires 7d \
+            --no-authorized-domains --non-interactive --json | tee "$RUNNER_TEMP/preview.json"
+      - name: Publish preview URL
+        shell: bash
+        run: |
+          jq -er '
+            select(.status == "success") | .result["noblespage-f6bcc"]
+            | select(.url | test("^https://noblespage-f6bcc--manual-preview-[a-z0-9-]+[.]web[.]app/?$"))
+            | select(.expireTime | strings | length > 0)
+            | "### Firebase Hosting preview\n\n[Open preview](\(.url))\n\nExpires at \(.expireTime)."
+          ' "$RUNNER_TEMP/preview.json" >> "$GITHUB_STEP_SUMMARY"
