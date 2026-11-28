@@ -4,6 +4,18 @@
     <img class="img-circle" src="{{ printf "img/%s" site.Params.avatar | relURL }}" alt="Noble Ackerson" width="190">
   </div>
   <div class="lead">{{ .Content }}</div>
+  <section class="start-here panel panel-default" aria-labelledby="start-here">
+    <div class="panel-body">
+      <h2 id="start-here">Start Here</h2>
+      {{ partial "featured-talks.html" (dict "limit" 1) }}
+      {{ range .Params.start_here }}
+        <div class="start-here-item">
+          <h3><a href="{{ .url }}">{{ .title }}</a></h3>
+          <p>{{ .description }}</p>
+        </div>
+      {{ end }}
+    </div>
+  </section>
   {{ with site.Params.social }}
     <div class="social">
       <ul class="social-links">

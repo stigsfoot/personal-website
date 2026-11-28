@@ -3,6 +3,7 @@
   <h1>{{ .Title }}</h1>
   <div class="panel panel-default">
     <div class="panel-body blogpost">
+      {{ with .Params.speaker_contact }}<a class="speaking-invite" href="{{ . }}">Invite me to speak</a>{{ end }}
       {{ .Content }}
       {{ if eq .Section "blog" }}
         <h2>On this site</h2>

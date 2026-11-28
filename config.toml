@@ -32,7 +32,7 @@ ignoreFiles = ['/blog/whats-next-for-data-stewardship-2022$']
   description = "Noble Ackerson is a Google Developer Expert in AI/ML who speaks on agentic AI, responsible AI, and spatial computing."
 
   # Custom assets can be linked with their paths relative to static/
-  custom_css = []
+  custom_css = ["css/featured.css"]
   custom_js  = []
 
 [params.social]
