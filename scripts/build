@@ -4,6 +4,7 @@ cd "$(dirname "$0")/.."
 
 version=0.170.1
 git submodule update --init -- themes/hugo-sustain
+python3 scripts/package-lab.py
 if command -v hugo >/dev/null && hugo version | grep -Fqw "v$version"; then
   exec hugo --cleanDestinationDir "$@"
 fi

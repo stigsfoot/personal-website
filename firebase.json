@@ -1,6 +1,9 @@
 {
   "hosting": {
     "site": "noblespage-f6bcc",
-    "public": "dist"
+    "public": "dist",
+    "redirects": [
+      { "regex": "^/courses?/?$", "destination": "/labs/", "type": 301 }
+    ]
   }
 }
