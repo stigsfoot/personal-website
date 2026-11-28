@@ -12,13 +12,14 @@ A repository writer can manually dispatch `firebase-preview.yml` on `master`. Th
 | Preview service account | `roles/firebasehosting.admin` on project `noblespage-f6bcc` | Read the project and Hosting site with `firebase.projects.get`, `firebasehosting.sites.get`, and `firebasehosting.sites.list` for default-site discovery. The CLI uses `firebasehosting.sites.update` for publishing. |
 | Preview service account | `roles/serviceusage.serviceUsageConsumer` on the same project | The CLI checks Hosting API enablement with `serviceusage.services.get` and charges the request to the project with `serviceusage.services.use`. |
 
-Firebase Hosting's write permission also permits live releases. The Google trust condition below limits who can impersonate the account. The reviewed workflow fixes the command, site, and preview channel. Protect changes to this workflow on `master` with owner review. A live release requires a separate owner-approved operation. [Hosting IAM permissions](https://firebase.google.com/docs/projects/iam/permissions#hosting) · [Firebase CLI preview command](https://github.com/firebase/firebase-tools/blob/v15.37.0/src/commands/hosting-channel-deploy.ts)
+Firebase Hosting's write permission also permits live releases. The Google trust condition below limits who can impersonate the account. The reviewed workflow fixes the command, site, and preview channel. Protect changes to the workflow and `firebase.json` on `master` with owner review. A live release requires a separate owner-approved operation. [Hosting IAM permissions](https://firebase.google.com/docs/projects/iam/permissions#hosting) · [Firebase CLI preview command](https://github.com/firebase/firebase-tools/blob/v15.37.0/src/commands/hosting-channel-deploy.ts)
 
 ## One-time owner setup
 
-Run the blocks in one Bash session with an authenticated Google Cloud CLI. The operator needs project lookup (`resourcemanager.projects.get`). The setup commands use `roles/serviceusage.serviceUsageAdmin` to enable APIs, `roles/iam.workloadIdentityPoolAdmin` to create the pool and provider, `roles/iam.serviceAccountAdmin` to create the account and set its IAM policy, and `roles/resourcemanager.projectIamAdmin` to bind project roles, or equivalent permissions. [Google deployment pipeline setup](https://cloud.google.com/iam/docs/workload-identity-federation-with-deployment-pipelines)
+Run the blocks in one Bash session with an authenticated Google Cloud CLI. The operator needs project lookup (`resourcemanager.projects.get`). The setup commands use `roles/serviceusage.serviceUsageAdmin` to enable APIs, `roles/iam.workloadIdentityPoolAdmin` to create the pool and provider, `roles/iam.serviceAccountAdmin` to create the account and set its IAM policy, and `roles/resourcemanager.projectIamAdmin` to bind project roles, or equivalent permissions. If resuming a partial setup, check the existing provider condition and account bindings before reusing those resources. [Google deployment pipeline setup](https://cloud.google.com/iam/docs/workload-identity-federation-with-deployment-pipelines)
 
 ```bash
+set -euo pipefail
 project=noblespage-f6bcc
 number=$(gcloud projects describe "$project" --format='value(projectNumber)')
 pool=nobles-hosting-preview
@@ -61,7 +62,7 @@ for role in roles/firebasehosting.admin roles/serviceusage.serviceUsageConsumer;
 done
 ```
 
-Set the one non-secret **GitHub Actions repository variable** to the provider's full resource name, which contains the numeric Google project number. The workflow fixes the service account email. GitHub supplies the short-lived identity at dispatch time, so Codex Cloud needs no Firebase credentials or settings. [Repository Actions variables](https://github.com/stigsfoot/personal-website/settings/variables/actions)
+Set the one non-secret **GitHub Actions repository variable** to the provider's full resource name, which contains the numeric Google project number. The GitHub CLI command below needs repository Variables write access. The workflow fixes the service account email. GitHub supplies the short-lived identity at dispatch time, so Codex Cloud needs no Firebase credentials or settings. [Repository Actions variables](https://github.com/stigsfoot/personal-website/settings/variables/actions)
 
 ```bash
 gh variable set FIREBASE_PREVIEW_WIF_PROVIDER --repo stigsfoot/personal-website \
